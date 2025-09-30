@@ -184,76 +184,80 @@ public class MarvelPrinterPlugin implements FlutterPlugin, MethodChannel.MethodC
   /** Connects to first detected USB printer via SDK. */
   private void tryAutoUsbApiConnect(MethodChannel.Result pending) {
 //    toast("Trying to connect the printer...");
-    ensurePermissions();
-    if (!ensureInited()) { if (pending != null) pending.success(false); return; }
-    if (printTest == null || usbEnum == null) {
+   try{
+     ensurePermissions();
+     if (!ensureInited()) { if (pending != null) pending.success(false); return; }
+     if (printTest == null || usbEnum == null) {
 
-      if (pending != null) pending.success(false);
-      return;
-    }
+       if (pending != null) pending.success(false);
+       return;
+     }
 
-    io.execute(() -> {
-      String[] ids = new String[10];
-      for (int i = 0; i < ids.length; i++) ids[i] = "";
-      int count;
-      try {
-        count = usbEnum.USBAPIEnumDevice(ids);
-      } catch (Throwable t) {
-        Log.e(TAG, "USBAPIEnumDevice failed", t);
+     io.execute(() -> {
+       String[] ids = new String[10];
+       for (int i = 0; i < ids.length; i++) ids[i] = "";
+       int count;
+       try {
+         count = usbEnum.USBAPIEnumDevice(ids);
+       } catch (Throwable t) {
+         Log.e(TAG, "USBAPIEnumDevice failed", t);
 
-        count = 0;
-      }
+         count = 0;
+       }
 
-      if (count <= 0 || ids[0] == null || ids[0].trim().isEmpty()) {
-        main.post(() -> {
-          if (pending != null) pending.success(false);
-        });
-        return;
-      }
+       if (count <= 0 || ids[0] == null || ids[0].trim().isEmpty()) {
+         main.post(() -> {
+           if (pending != null) pending.success(false);
+         });
+         return;
+       }
 
-      String firstIdStr = ids[0].trim();
-      int firstId;
-      try {
-        firstId = Integer.parseInt(firstIdStr);
-      } catch (NumberFormatException e) {
-        main.post(() -> {
-          Log.e(TAG, "Invalid USB ID: " + firstIdStr, e);
+       String firstIdStr = ids[0].trim();
+       int firstId;
+       try {
+         firstId = Integer.parseInt(firstIdStr);
+       } catch (NumberFormatException e) {
+         main.post(() -> {
+           Log.e(TAG, "Invalid USB ID: " + firstIdStr, e);
 
-          if (pending != null) pending.success(false);
-        });
-        return;
-      }
+           if (pending != null) pending.success(false);
+         });
+         return;
+       }
 
-      // Init defaults (match your sample Activity)
-      final String initName = "POS";
-      PrintTest.WidthDPI = 203;
-      PrintTest.HeightDPI = 203;
+       // Init defaults (match your sample Activity)
+       final String initName = "POS";
+       PrintTest.WidthDPI = 203;
+       PrintTest.HeightDPI = 203;
 
-      try {
-        printTest.Init(initName);
-        int nReturn = printTest.OpenUsbApiPort(firstId);
-        if (nReturn == 0) {
-          if ("POS".equals(initName)) {
-            printTest.setMotionUnit();
-          }
-          isConnect = true;
+       try {
+         printTest.Init(initName);
+         int nReturn = printTest.OpenUsbApiPort(firstId);
+         if (nReturn == 0) {
+           if ("POS".equals(initName)) {
+             printTest.setMotionUnit();
+           }
+           isConnect = true;
 
-          main.post(() -> {
-            if (pending != null) pending.success(true);
-          });
-        } else {
-          main.post(() -> {
-            if (pending != null) pending.success(false);
-          });
-        }
-      } catch (Throwable t) {
-        Log.e(TAG, "OpenUsbApiPort failed", t);
+           main.post(() -> {
+             if (pending != null) pending.success(true);
+           });
+         } else {
+           main.post(() -> {
+             if (pending != null) pending.success(false);
+           });
+         }
+       } catch (Throwable t) {
+         Log.e(TAG, "OpenUsbApiPort failed", t);
 
-        main.post(() -> {
-          if (pending != null) pending.success(false);
-        });
-      }
-    });
+         main.post(() -> {
+           if (pending != null) pending.success(false);
+         });
+       }
+     });
+   }catch (Exception e){
+     Log.e(TAG, "USBAPIEnumDevice failed", e);
+   }
   }
 
   /** Prints your fixed sample ticket (English 80mm). */

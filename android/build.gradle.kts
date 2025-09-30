@@ -8,7 +8,7 @@ android {
 
     defaultConfig {
         minSdk = 21
-        // consumerProguardFiles("consumer-rules.pro") // if you have one
+         consumerProguardFiles("consumer-rules.pro") // if you have one
     }
 
     sourceSets {
@@ -22,7 +22,10 @@ android {
     }
 
     buildTypes {
-        release { isMinifyEnabled = false }
+        release {
+            isMinifyEnabled = false
+            isShrinkResources = false
+        }
     }
 
     compileOptions {
